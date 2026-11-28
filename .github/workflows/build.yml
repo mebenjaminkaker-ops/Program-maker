@@ -24,10 +24,15 @@ jobs:
         java-version: '17'
         distribution: 'temurin'
 
-    - name: Build Debug APK
+    - name: Generate missing debug.keystore and Build APK
       run: |
         PROJECT_DIR=$(find extracted -name "build.gradle.kts" -o -name "build.gradle" | xargs dirname | sort | head -n 1)
         cd "$PROJECT_DIR"
+        
+        if [ ! -f "debug.keystore" ]; then
+          keytool -genkey -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+        fi
+        
         if [ -f "gradlew" ]; then
           chmod +x gradlew
           ./gradlew assembleDebug
